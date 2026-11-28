@@ -62,6 +62,8 @@ spec:
                 requests:
                   storage: 10Gi
     grafana:
+      deploymentStrategy:
+        type: Recreate
       admin:
         existingSecret: grafana-admin-credentials
         userKey: admin-user
