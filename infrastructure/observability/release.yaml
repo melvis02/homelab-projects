@@ -98,9 +98,9 @@ spec:
       resources:
         requests:
           cpu: 50m
-          memory: 200Mi
+          memory: 384Mi
         limits:
-          memory: 512Mi
+          memory: 768Mi
       additionalDataSources:
         - name: loki
           uid: cfbegvgiw28lcd

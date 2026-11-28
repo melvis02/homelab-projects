@@ -4,3 +4,25 @@ resources:
 - gotk-components.yaml
 - gotk-sync.yaml
 - coredns-fix.yaml
+patches:
+- target:
+    kind: Deployment
+    namespace: flux-system
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: all
+    spec:
+      template:
+        spec:
+          affinity:
+            nodeAffinity:
+              preferredDuringSchedulingIgnoredDuringExecution:
+                - weight: 100
+                  preference:
+                    matchExpressions:
+                      - key: hardware-type
+                        operator: NotIn
+                        values:
+                          - intel-gpu
