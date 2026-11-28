@@ -32,6 +32,18 @@ variable "resource_pool_name" {
   default     = "talos-cluster-pool"
 }
 
+variable "talos_version" {
+  description = "The Talos Linux version to install and track."
+  type        = string
+  default     = "v1.14.7"
+}
+
+variable "kubernetes_version" {
+  description = "The Kubernetes version to install and track."
+  type        = string
+  default     = "v1.37.3"
+}
+
 variable "talos_iso" {
   description = "The location of the Talos ISO image in Proxmox storage."
   type        = string

@@ -11,6 +11,10 @@ resource "talos_image_factory_schematic" "gpu" {
   })
 }
 
+locals {
+  gpu_installer_image = "factory.talos.dev/installer/${talos_image_factory_schematic.gpu.id}:${var.talos_version}"
+}
+
 output "gpu_installer_url" {
-  value = "factory.talos.dev/installer/${talos_image_factory_schematic.gpu.id}:v1.14.7"
+  value = local.gpu_installer_image
 }

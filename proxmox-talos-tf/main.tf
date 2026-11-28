@@ -6,19 +6,21 @@ resource "proxmox_pool" "talos_cluster_pool" {
 resource "talos_machine_secrets" "this" {}
 
 data "talos_machine_configuration" "controlplane" {
-  cluster_name     = var.cluster_name
-  cluster_endpoint = var.cluster_endpoint
-  machine_type      = "controlplane"
-  machine_secrets   = talos_machine_secrets.this.machine_secrets
-  kubernetes_version = "v1.37.3"
+  cluster_name       = var.cluster_name
+  cluster_endpoint   = var.cluster_endpoint
+  machine_type       = "controlplane"
+  machine_secrets    = talos_machine_secrets.this.machine_secrets
+  talos_version      = var.talos_version
+  kubernetes_version = var.kubernetes_version
 }
 
 data "talos_machine_configuration" "worker" {
-  cluster_name     = var.cluster_name
-  cluster_endpoint = var.cluster_endpoint
-  machine_type      = "worker"
-  machine_secrets   = talos_machine_secrets.this.machine_secrets
-  kubernetes_version = "v1.37.3"
+  cluster_name       = var.cluster_name
+  cluster_endpoint   = var.cluster_endpoint
+  machine_type       = "worker"
+  machine_secrets    = talos_machine_secrets.this.machine_secrets
+  talos_version      = var.talos_version
+  kubernetes_version = var.kubernetes_version
 }
 
 data "talos_client_configuration" "this" {
@@ -33,20 +35,31 @@ resource "talos_machine_configuration_apply" "controlplane" {
   machine_configuration_input = data.talos_machine_configuration.controlplane.machine_configuration
   node                        = var.control_plane_ips[count.index]
   depends_on                  = [proxmox_vm_qemu.control_plane]
-  config_patches = var.oidc_issuer_url != "" ? [
-    yamlencode({
-      cluster = {
-        apiServer = {
-          extraArgs = {
-            oidc-issuer-url     = var.oidc_issuer_url
-            oidc-client-id      = var.oidc_client_id
-            oidc-username-claim = "email"
-            oidc-groups-claim   = "groups"
+  config_patches = concat(
+    [
+      yamlencode({
+        machine = {
+          install = {
+            image = local.gpu_installer_image
           }
         }
-      }
-    })
-  ] : []
+      })
+    ],
+    var.oidc_issuer_url != "" ? [
+      yamlencode({
+        cluster = {
+          apiServer = {
+            extraArgs = {
+              oidc-issuer-url     = var.oidc_issuer_url
+              oidc-client-id      = var.oidc_client_id
+              oidc-username-claim = "email"
+              oidc-groups-claim   = "groups"
+            }
+          }
+        }
+      })
+    ] : []
+  )
 }
 
 resource "talos_machine_configuration_apply" "worker" {
@@ -55,6 +68,15 @@ resource "talos_machine_configuration_apply" "worker" {
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   node                        = var.worker_ips[1]
   depends_on                  = [proxmox_vm_qemu.worker]
+  config_patches = [
+    yamlencode({
+      machine = {
+        install = {
+          image = local.gpu_installer_image
+        }
+      }
+    })
+  ]
 }
 
 resource "talos_machine_configuration_apply" "gpu_worker" {
@@ -63,6 +85,15 @@ resource "talos_machine_configuration_apply" "gpu_worker" {
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   node                        = var.worker_ips[0]
   depends_on                  = [proxmox_vm_qemu.gpu_worker]
+  config_patches = [
+    yamlencode({
+      machine = {
+        install = {
+          image = local.gpu_installer_image
+        }
+      }
+    })
+  ]
 }
 
 resource "talos_machine_bootstrap" "this" {
