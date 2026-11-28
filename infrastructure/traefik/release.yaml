@@ -47,7 +47,8 @@ spec:
         allowCrossNamespace: true
     service:
       enabled: true
-      type: LoadBalancer
+      spec:
+        type: LoadBalancer
     ports:
       web:
         forwardedHeaders:
