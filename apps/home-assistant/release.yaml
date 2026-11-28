@@ -5,6 +5,7 @@ metadata:
   namespace: home-assistant
 spec:
   interval: 1h
+  timeout: 15m
   chart:
     spec:
       chart: home-assistant
@@ -70,3 +71,11 @@ spec:
         memory: 250Mi
       limits:
         memory: 1024Mi
+    startupProbe:
+      httpGet:
+        scheme: HTTP
+        path: /
+        port: http
+      failureThreshold: 30
+      periodSeconds: 10
+      timeoutSeconds: 2
