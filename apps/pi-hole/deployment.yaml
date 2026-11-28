@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: pi-hole
-          image: pihole/pihole:2026.10.1
+          image: pihole/pihole:2026.11.0
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
