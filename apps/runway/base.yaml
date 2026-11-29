@@ -15,12 +15,9 @@ metadata:
   labels:
     app: runway
 spec:
-  replicas: 2
+  replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+    type: Recreate
   selector:
     matchLabels:
       app: runway
@@ -29,33 +26,33 @@ spec:
       labels:
         app: runway
     spec:
-      affinity:
-        podAntiAffinity:
-          preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            podAffinityTerm:
-              labelSelector:
-                matchLabels:
-                  app: runway
-              topologyKey: kubernetes.io/hostname
-      topologySpreadConstraints:
-      - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
-        whenUnsatisfiable: ScheduleAnyway
-        labelSelector:
-          matchLabels:
-            app: runway
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
       imagePullSecrets:
       - name: regcred
       containers:
       - name: runway
         image: ghcr.io/melvis02/runway:1.0.0 # {"$imagepolicy": "runway:runway"}
         imagePullPolicy: Always
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         env:
         - name: HOST
           value: "0.0.0.0"
         - name: PORT
           value: "8080"
+        - name: RUNWAY_COOKIE_SECURE
+          value: "true"
+        - name: RUNWAY_IDLE_LOCK_MINUTES
+          value: "30"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
@@ -66,23 +63,23 @@ spec:
           name: http
         livenessProbe:
           httpGet:
-            path: /api/summary
+            path: /healthz
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 30
         readinessProbe:
           httpGet:
-            path: /api/summary
+            path: /healthz
             port: 8080
           initialDelaySeconds: 3
           periodSeconds: 10
         resources:
           requests:
             cpu: 50m
-            memory: 64Mi
+            memory: 128Mi
           limits:
             cpu: 500m
-            memory: 256Mi
+            memory: 512Mi
 ---
 apiVersion: v1
 kind: Service
