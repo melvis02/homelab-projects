@@ -53,6 +53,10 @@ spec:
           value: "true"
         - name: RUNWAY_IDLE_LOCK_MINUTES
           value: "30"
+        - name: CF_ACCESS_TEAM_DOMAIN
+          value: "treympick.cloudflareaccess.com"
+        - name: CF_ACCESS_AUD
+          value: "3d75c44f8ce692c31aebcb2846e94a9ba5ea620b03a4edb1dc87aa6e42abeb44"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
