@@ -57,6 +57,10 @@ spec:
           value: "treympick.cloudflareaccess.com"
         - name: CF_ACCESS_AUD
           value: "3d75c44f8ce692c31aebcb2846e94a9ba5ea620b03a4edb1dc87aa6e42abeb44"
+        - name: RUNWAY_RP_ID
+          value: "runway.treympick.me"
+        - name: RUNWAY_ORIGIN
+          value: "https://runway.treympick.me"
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
