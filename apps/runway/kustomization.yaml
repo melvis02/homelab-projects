@@ -6,3 +6,4 @@ resources:
   - postgres.yaml
   - secret.yaml
   - cronjob-db-backup.yaml
+  - cronjob-simplefin-sync.yaml

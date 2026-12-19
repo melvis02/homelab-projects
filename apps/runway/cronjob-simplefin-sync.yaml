@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: runway-simplefin-sync
+  namespace: runway
+  labels:
+    app: runway
+    component: simplefin-sync
+spec:
+  schedule: "0 11 * * *" # 5:00 AM CST / 6:00 AM CDT daily
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: runway
+            component: simplefin-sync
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          imagePullSecrets:
+          - name: regcred
+          containers:
+          - name: simplefin-sync
+            image: ghcr.io/melvis02/runway:1.6.0 # {"$imagepolicy": "runway:runway"}
+            imagePullPolicy: Always
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            command:
+            - python3
+            - cli.py
+            - sync
+            - --days
+            - "14"
+            - --skip-if-unconfigured
+            env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runway-secret
+                  key: DATABASE_URL
+            - name: SIMPLEFIN_ACCESS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runway-secret
+                  key: SIMPLEFIN_ACCESS_URL
+                  optional: true
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 256Mi
+          restartPolicy: OnFailure
