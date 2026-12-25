@@ -35,19 +35,19 @@ variable "resource_pool_name" {
 variable "talos_version" {
   description = "The Talos Linux version to install and track."
   type        = string
-  default     = "v1.14.7"
+  default     = "v1.15.0"
 }
 
 variable "kubernetes_version" {
   description = "The Kubernetes version to install and track."
   type        = string
-  default     = "v1.37.3"
+  default     = "v1.38.0"
 }
 
 variable "talos_iso" {
   description = "The location of the Talos ISO image in Proxmox storage."
   type        = string
-  default     = "local:iso/talos-v1.14.7-metal-amd64.iso"
+  default     = "local:iso/talos-v1.15.0-metal-amd64.iso"
 }
 
 variable "vm_cpu_cores" {
